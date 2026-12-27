@@ -243,7 +243,7 @@ try{const saved=JSON.parse(localStorage.getItem('kempire')||'null');if(saved){us
 const _ok=$('#ok').onclick;
 $('#ok').onclick=async()=>{_ok&&_ok();try{let n=+localStorage.getItem('kempire_count')||0;
 try{const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
-const r=await fetch('/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],tg_id:tg.id||'',tg_username:tg.username||''})});
+const r=await fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],telegram_id:tg.id||'',tg_username:tg.username||''})});
 const d=await r.json();if(d.ok)n=d.count}catch(e){if(!localStorage.getItem('kempire'))n++}
 localStorage.setItem('kempire_count',n);
 localStorage.setItem('kempire',JSON.stringify({user,email,name,sel,count:n}));
