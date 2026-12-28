@@ -248,7 +248,13 @@ let progress=loadProgress();
 if(new Date().getHours()>=6&&new Date().getHours()<18)document.body.classList.add('day');
 try{const saved=JSON.parse(localStorage.getItem('kempire')||'null');if(saved){user=saved.user||'';name=saved.name||'';sel=saved.sel||0}}catch(e){}
 const _ok=$('#ok').onclick;
-$('#ok').onclick=async()=>{_ok&&_ok();try{let n=+localStorage.getItem('kempire_count')||0;
+$('#ok').onclick=async()=>{try{
+const sc=await fetch('https://khantnexus.pythonanywhere.com/send_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+const sd=await sc.json();if(!sd.ok){alert('Gmail code ပို့လို့ မရသေးဘူး၊ ခဏနေ ပြန်စမ်းပါ။');return}
+const code=prompt(email+' ကို ပို့ထားတဲ့ code ၆ လုံး ထည့်ပါ');if(!code)return;
+const vc=await fetch('https://khantnexus.pythonanywhere.com/verify_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code})});
+const vd=await vc.json();if(!vd.ok){alert('Code မှားနေတယ်၊ ပြန်စမ်းပါ။');return}
+_ok&&_ok();try{let n=+localStorage.getItem('kempire_count')||0;
 try{const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
 const r=await fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],telegram_id:tg.id||'',tg_username:tg.username||''})});
 const d=await r.json();if(d.ok)n=d.count}catch(e){if(!localStorage.getItem('kempire'))n++}
