@@ -261,7 +261,7 @@ const d=await r.json();if(d.ok)n=d.count}catch(e){if(!localStorage.getItem('kemp
 localStorage.setItem('kempire_count',n);
 localStorage.setItem('kempire',JSON.stringify({user,email,name,sel,count:n}));
 $('#welcomeText').textContent=user+'၊ ယုံကြည်စွာ အသုံးပြုပေးသည့်အတွက် အထူးကျေးဇူးတင်ပါသည်။\n\nနှစ်တစ်နှစ်ရဲ့ အကောင်းဆုံး January ၁၀ ရက်နှင့် ၁၁ ရက်မှာ စတင် အသုံးပြုလို့ ရနိုင်ပါပြီ။ အသုံးပြုလို့ရပြီဆိုသည်နှင့် သင့် Telegram account၊ သင့် Gmail account တို့ကို ဆက်သွယ်ပေးပါမည်။ ပါဝင်မည့် အရာများကို အသေးစိတ် ကြည့်ရှုလို့ရအောင် ပို့ပေးပါမည်။\n\nရောက်ရှိတော့မဲ့ နှစ်သစ်မှာ မနှစ်ကထက် ပိုပျော်နိုင်ပါစေ။ '+name+' ကလည်း သင့်ဘေးမှာ အမြဲတမ်း အကောင်းဆုံး ရှိနေပေးမှာပါ။\n\nသင်သည် ကျွန်ုပ်တို့၏ '+n+' ကြိမ်မြောက် စာရင်းသွင်းသူ ဖြစ်ပါသည်။ ယခု စာမျက်နှာကို TikTok ကြေညာ video မှာ comment ပေးပါက January 10 ရက်မှာ ထုတ်ပြမည့် Mini App ကို မည်သည့် စနစ်များ ထည့်သွင်းသင့်ကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးခွင့် ရမှာ ဖြစ်ပါသည်။';
-go('welcome')}catch(e){}};
+go('welcome')}catch(e){}}catch(e){alert('တစ်ခုခု မှားသွားတယ်၊ ပြန်စမ်းပါ။')}};
 const AUTO=[['happy','wave','ဟေး! လက်ပြနေတာ 👋'],['happy','jump','မင်္ဂလာပါ သူငယ်ချင်း!'],['wow','confused','ဘာတွေ ဝေနေတာလဲ...'],['idle','walk','လမ်းလျှောက်ပြမယ် 🚶'],['wow','portal','ဟေး! ငါ ဒီမှာ! 🌀'],['love','jump','မင်းနဲ့ နေရတာ ပျော်တယ်']];
 setInterval(()=>{const tgt=$('#done.on')?'mine':null;if(!tgt||busy)return;busy=true;setTimeout(()=>busy=false,9000);const[mood,move,txt]=rand(AUTO);show(tgt,mood,txt);$('#'+tgt+' svg').classList.add(move)},25000);
 let pokes=0;
