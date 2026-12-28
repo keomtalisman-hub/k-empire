@@ -94,7 +94,14 @@ body.day{background:radial-gradient(ellipse at 20% 80%,#7a4a9e,transparent 60%),
  <div id="mine" class="stage"></div><p class="say" id="mineSay"></p>
 </section>
 <section id="welcome"><h2 style="text-align:center">စာရင်းသွင်းပြီးပါပြီ 🎉</h2>
-<h3 class="say" id="welcomeText" style="white-space:pre-line;text-align:left;line-height:1.8"></h3></section>
+<h3 class="say" id="welcomeText" style="white-space:pre-line;text-align:left;line-height:1.8"></h3>
+<div style="margin-top:20px;text-align:left">
+<label>baby ကို မေးချင်တာ ရှိရင် ဒီမှာ ရေးပါ</label>
+<input id="askText" class="fancy" maxlength="1000" placeholder="မေးခွန်း ရေးပါ">
+<button class="btn" id="askBtn">မေးမယ်</button>
+<button class="btn" id="homeBtn">Home Screen မှာ App အဖြစ် ထည့်မယ်</button>
+<p class="say" id="askAnswer" style="white-space:pre-line;line-height:1.8"></p>
+</div></section>
 </main>
 <script>
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
@@ -263,6 +270,29 @@ document.addEventListener('click',e=>{if(e.target.closest('.eyes')){pokes++;
   el.style.animation='none';const sv=el.querySelector('svg');if(sv)sv.style.transform=`translate(${Math.max(-70,Math.min(70,dx))}px,${Math.max(-50,Math.min(50,dy))}px)`;
   if(++moves%18==0){const lines=['ဟေး ဘာလုပ်တာလဲ','ဝိုး ပျော်စရာကြီး!','ဟေး ခေါင်းမှုးလာပြီနော်'];$('#'+id+'Say').textContent=lines[Math.min(2,moves/18|0)]}});
  el.addEventListener('pointerup',()=>{if(!drag)return;drag=null;el.style.animation='';const sv=el.querySelector('svg');if(sv)sv.style.transform='';show(id,'love','ပြန်ချပေးလို့ ကျေးဇူး သူငယ်ချင်း 💙')});});
+try{const s=JSON.parse(localStorage.getItem('kempire')||'null');
+if(s&&s.count){user=s.user||'';name=s.name||'';email=s.email||'';sel=s.sel||0;
+$('#welcomeText').textContent=user+'၊ စာရင်းသွင်းပြီးပါပြီ။\n\nစက်ရုပ်နာမည် — '+name+'\nရာသီ — '+(Z[sel]?Z[sel][0]:'')+'\nGmail — '+email+'\nစာရင်းသွင်းသူ နံပါတ် — '+s.count+'\n\nJanuary ၁၀ ရက်နှင့် ၁၁ ရက်မှာ စတင် အသုံးပြုလို့ ရနိုင်ပါပြီ။ '+name+' က သင့်ဘေးမှာ အမြဲတမ်း အကောင်းဆုံး ရှိနေပေးမှာပါ။';
+go('welcome');
+const tg0=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
+fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel]?Z[sel][0]:'',telegram_id:tg0.id||'',tg_username:tg0.username||''})}).then(r=>r.json()).then(d=>{if(d.ok&&d.count!==s.count){s.count=d.count;localStorage.setItem('kempire',JSON.stringify(s));$('#welcomeText').textContent=$('#welcomeText').textContent.replace(/နံပါတ် — \d+/,'နံပါတ် — '+d.count)}}).catch(()=>{})}}catch(e){}
+$('#homeBtn').onclick=()=>{
+ const tg=window.Telegram?.WebApp;
+ if(tg&&tg.addToHomeScreen)tg.addToHomeScreen();
+ else $('#askAnswer').textContent='Telegram ထဲက Open App နဲ့ ဖွင့်မှ Home Screen ထည့်လို့ ရမယ်။'};
+$('#askBtn').onclick=async()=>{
+ const text=$('#askText').value.trim();if(!text)return;
+ $('#askAnswer').textContent='........';
+ try{
+  const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
+  const r=await fetch('https://khantnexus.pythonanywhere.com/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,user,telegram_id:tg.id||'',tg_username:tg.username||''})});
+  const d=await r.json();if(!d.ok)throw 0;
+  for(let i=0;i<36;i++){await new Promise(s=>setTimeout(s,5000));
+   const r2=await fetch('https://khantnexus.pythonanywhere.com/chat/'+d.issue);
+   const d2=await r2.json();
+   if(d2.done){$('#askAnswer').textContent=d2.text;return}}
+  $('#askAnswer').textContent='အဖြေ ကြာနေတယ်၊ ခဏနေ ပြန်မေးကြည့်ပါ။';
+ }catch(e){$('#askAnswer').textContent='ပို့လို့ မရသေးဘူး၊ ခဏနေ ပြန်စမ်းပါ။'}};
 </script>
 </body>
 </html>
