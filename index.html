@@ -276,10 +276,20 @@ $('#welcomeText').textContent=user+'၊ စာရင်းသွင်းပြ�
 go('welcome');
 const tg0=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
 fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel]?Z[sel][0]:'',telegram_id:tg0.id||'',tg_username:tg0.username||''})}).then(r=>r.json()).then(d=>{if(d.ok&&d.count!==s.count){s.count=d.count;localStorage.setItem('kempire',JSON.stringify(s));$('#welcomeText').textContent=$('#welcomeText').textContent.replace(/နံပါတ် — \d+/,'နံပါတ် — '+d.count)}}).catch(()=>{})}}catch(e){}
-$('#homeBtn').onclick=()=>{
- const tg=window.Telegram?.WebApp;
- if(tg&&tg.addToHomeScreen)tg.addToHomeScreen();
- else $('#askAnswer').textContent='Telegram ထဲက Open App နဲ့ ဖွင့်မှ Home Screen ထည့်လို့ ရမယ်။'};
+(()=>{const tg=window.Telegram?.WebApp;try{tg&&tg.ready&&tg.ready()}catch(e){}
+ const say=t=>{$('#askAnswer').textContent=t};
+ const statusText=st=>({'added':'Home Screen မှာ ထည့်ပြီးပါပြီ ✅ ဖုန်း Home Screen မှာ K Empire icon ရှာကြည့်ပါ။',
+  'missed':'မထည့်ရသေးဘူး။ ပေါ်လာတဲ့ အတည်ပြုချက်မှာ Add ကို နှိပ်ပါ။ မပေါ်ရင် ဖုန်း Settings → Apps → Telegram → Other permissions → Create home screen shortcuts ကို ဖွင့်ပြီး ပြန်စမ်းပါ။',
+  'unsupported':'ဒီ Telegram version က Home Screen ထည့်တာ မရသေးဘူး။ Telegram ကို update လုပ်ပြီး ပြန်စမ်းပါ။',
+  'unknown':'အခြေအနေ အတည်မပြုနိုင်သေးဘူး။ ဖုန်း Home Screen မှာ K Empire icon ရှိမရှိ ကြည့်ပါ၊ မရှိရင် button ကို နောက်တစ်ခါ နှိပ်ပါ။'}[st]||('Home Screen အခြေအနေ — '+st));
+ if(tg&&tg.onEvent){tg.onEvent('homeScreenAdded',()=>say(statusText('added')));
+  tg.onEvent('homeScreenChecked',e=>say(statusText(e&&e.status)))}
+ $('#homeBtn').onclick=()=>{
+  if(!tg||!tg.addToHomeScreen){say('Telegram ထဲက Open App နဲ့ ဖွင့်မှ Home Screen ထည့်လို့ ရမယ်။');return}
+  if(tg.isVersionAtLeast&&!tg.isVersionAtLeast('8.0')){say(statusText('unsupported'));return}
+  say('ထည့်နေတယ်… ပေါ်လာရင် Add ကို နှိပ်ပါ။');
+  tg.addToHomeScreen();
+  if(tg.checkHomeScreenStatus)setTimeout(()=>tg.checkHomeScreenStatus(st=>say(statusText(st))),4000)};})();
 $('#askBtn').onclick=async()=>{
  const text=$('#askText').value.trim();if(!text)return;
  $('#askAnswer').textContent='........';
