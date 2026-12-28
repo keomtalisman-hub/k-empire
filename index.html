@@ -298,7 +298,10 @@ fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'
   if(tg.checkHomeScreenStatus)setTimeout(()=>tg.checkHomeScreenStatus(st=>say(statusText(st))),4000)};})();
 $('#askBtn').onclick=async()=>{
  const text=$('#askText').value.trim();if(!text)return;
- $('#askAnswer').textContent='........';
+ const el=$('#askAnswer'),eta=new Date(Date.now()+180000);
+ const fmt=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ let left=180;const tick=()=>{el.textContent='HALCYON ဆီသို့ လွှဲပြောင်းပေးနေပါသည်။\nအဖြေ '+fmt(eta)+' ခန့်မှာ ရနိုင်တယ်လို့ ခန့်မှန်းထားပါသည်။\nကျန်ချိန် — '+Math.floor(left/60)+' မိနစ် '+String(left%60).padStart(2,'0')+' စက္ကန့်'};
+ tick();const timer=setInterval(()=>{left--;if(left>=0)tick()},1000);
  try{
   const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
   const r=await fetch('https://khantnexus.pythonanywhere.com/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,user,telegram_id:tg.id||'',tg_username:tg.username||''})});
@@ -306,9 +309,9 @@ $('#askBtn').onclick=async()=>{
   for(let i=0;i<36;i++){await new Promise(s=>setTimeout(s,5000));
    const r2=await fetch('https://khantnexus.pythonanywhere.com/chat/'+d.issue);
    const d2=await r2.json();
-   if(d2.done){$('#askAnswer').textContent=d2.text;return}}
-  $('#askAnswer').textContent='အဖြေ ကြာနေတယ်၊ ခဏနေ ပြန်မေးကြည့်ပါ။';
- }catch(e){$('#askAnswer').textContent='ပို့လို့ မရသေးဘူး၊ ခဏနေ ပြန်စမ်းပါ။'}};
+   if(d2.done){clearInterval(timer);el.textContent=d2.text;return}}
+  clearInterval(timer);el.textContent='ဆက်သွယ်မှု ပြတ်တောက်သွားပါသည်။ ခဏနေ ပြန်မေးကြည့်ပါ။';
+ }catch(e){clearInterval(timer);el.textContent='ဆက်သွယ်မှု ပြတ်တောက်သွားပါသည်။ ခဏနေ ပြန်စမ်းပါ။'}};
 </script>
 </body>
 </html>
