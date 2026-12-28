@@ -65,6 +65,26 @@ body.day{background:radial-gradient(ellipse at 20% 80%,#7a4a9e,transparent 60%),
 .portal{animation:portal 4s ease-in-out}@keyframes portal{25%{transform:scale(.05);opacity:0}55%{transform:scale(.05) translateX(160px);opacity:0}75%{transform:scale(1.1) translateX(60px);opacity:1}100%{transform:none;opacity:1}}
 .confused{animation:conf 1s}@keyframes conf{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 .stage{touch-action:none}
+/* ===== Gmail code: black + magenta glow ===== */
+#codeBox{margin-top:26px;padding:20px 16px 16px;border:2px solid #ff2bd6;border-radius:20px;
+ background:linear-gradient(160deg,#160016,#050008 55%,#1a001f);
+ box-shadow:0 0 18px #ff2bd688,0 0 44px #ff2bd633,inset 0 0 24px #ff2bd622}
+#codeBox label{margin:0 0 10px;text-align:center;color:#ff7ae6;font-size:1.05rem;letter-spacing:1px;
+ text-shadow:2px 2px 0 #000,0 0 14px #ff2bd6}
+#gmailCode{height:68px;border:2px solid #ff2bd6;border-radius:14px;background:#000;color:#fff;
+ text-align:center;letter-spacing:10px;font-size:30px;font-weight:700;caret-color:#ff2bd6;
+ box-shadow:0 0 16px #ff2bd677,inset 0 0 18px #ff2bd633}
+#gmailCode::placeholder{color:#ff2bd655}
+#gmailCode:focus{outline:0;border-color:#ff7ae6;box-shadow:0 0 26px #ff2bd6cc,inset 0 0 20px #ff2bd644}
+#verifyCodeBtn{margin-top:16px;padding:16px;border:2px solid #ff7ae6;border-radius:14px;
+ background:linear-gradient(90deg,#2b0026,#ff2bd6 55%,#7a00ff);color:#fff;font-size:1.05rem;
+ text-shadow:1px 1px 0 #000;box-shadow:0 0 20px #ff2bd699,0 6px 18px #000a;transition:transform .15s,box-shadow .15s}
+#verifyCodeBtn:active{transform:scale(.98)}
+#verifyCodeBtn:disabled{opacity:.55;filter:grayscale(.35);box-shadow:none}
+#codeMsg{margin:14px auto 2px;background:#000;color:#ffb8f2;border:1px solid #ff2bd666;
+ box-shadow:0 0 14px #ff2bd644,inset 0 0 14px #ff2bd622;line-height:1.7}
+.codeNote{margin:0 0 14px;text-align:center;color:#ffb8f2;line-height:1.8;
+ text-shadow:1px 1px 0 #000,0 0 12px #ff2bd6}
 </style>
 </head>
 <body>
@@ -87,6 +107,13 @@ body.day{background:radial-gradient(ellipse at 20% 80%,#7a4a9e,transparent 60%),
   <input id="bot" class="fancy" maxlength="20" placeholder="နာမည်ပေးပါ">
   <div class="chips" id="chips"></div>
   <button class="btn" id="ok">OK</button>
+  <div id="codeBox">
+   <label>Gmail code (ဂဏန်း ၆ လုံး)</label>
+   <p class="codeNote">K empireရဲ့ Gmailတစ်ခုထဲက (HALCYON)ကနေသင့်gmailအကောင့်ထဲသို့အတည်ပြုcodeပို့‌ထားပေးပါတယ် ပို့ပေးထားတဲ့codeကိုအောက်တွင်ထည့်ပေးပါ</p>
+   <input id="gmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
+   <button class="btn" id="verifyCodeBtn" type="button">Codeအတည်ပြုပါမယ်</button>
+   <p class="say" id="codeMsg">OK နှိပ်ရင် Gmail ကို code ပို့ပေးမယ်။ Code ရောက်ရင် ဒီအကွက်မှာ ထည့်ပါ။</p>
+  </div>
  </div>
 </section>
 <!-- ၄။ ပြီးဆုံး (အဓိကမျက်နှာပြင် နောက်မှထည့်ရန်) -->
@@ -249,20 +276,43 @@ let progress=loadProgress();
 if(new Date().getHours()>=6&&new Date().getHours()<18)document.body.classList.add('day');
 try{const saved=JSON.parse(localStorage.getItem('kempire')||'null');if(saved){user=saved.user||'';name=saved.name||'';sel=saved.sel||0}}catch(e){}
 const _ok=$('#ok').onclick;
-$('#ok').onclick=async()=>{try{
-const sc=await fetch('https://khantnexus.pythonanywhere.com/send_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
-const sd=await sc.json();if(!sd.ok){alert('Gmail code ပို့လို့ မရသေးဘူး၊ ခဏနေ ပြန်စမ်းပါ။');return}
-const code=prompt(email+' ကို ပို့ထားတဲ့ code ၆ လုံး ထည့်ပါ');if(!code)return;
-const vc=await fetch('https://khantnexus.pythonanywhere.com/verify_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code})});
-const vd=await vc.json();if(!vd.ok){alert('Code မှားနေတယ်၊ ပြန်စမ်းပါ။');return}
-_ok&&_ok();try{let n=+localStorage.getItem('kempire_count')||0;
-try{const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
-const r=await fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],telegram_id:tg.id||'',tg_username:tg.username||''})});
-const d=await r.json();if(d.ok)n=d.count}catch(e){if(!localStorage.getItem('kempire'))n++}
-localStorage.setItem('kempire_count',n);
-localStorage.setItem('kempire',JSON.stringify({user,email,name,sel,count:n}));
-$('#welcomeText').textContent=user+'၊ ယုံကြည်စွာ အသုံးပြုပေးသည့်အတွက် အထူးကျေးဇူးတင်ပါသည်။\n\nနှစ်တစ်နှစ်ရဲ့ အကောင်းဆုံး January ၁၀ ရက်နှင့် ၁၁ ရက်မှာ စတင် အသုံးပြုလို့ ရနိုင်ပါပြီ။ အသုံးပြုလို့ရပြီဆိုသည်နှင့် သင့် Telegram account၊ သင့် Gmail account တို့ကို ဆက်သွယ်ပေးပါမည်။ ပါဝင်မည့် အရာများကို အသေးစိတ် ကြည့်ရှုလို့ရအောင် ပို့ပေးပါမည်။\n\nရောက်ရှိတော့မဲ့ နှစ်သစ်မှာ မနှစ်ကထက် ပိုပျော်နိုင်ပါစေ။ '+name+' ကလည်း သင့်ဘေးမှာ အမြဲတမ်း အကောင်းဆုံး ရှိနေပေးမှာပါ။\n\nသင်သည် ကျွန်ုပ်တို့၏ '+n+' ကြိမ်မြောက် စာရင်းသွင်းသူ ဖြစ်ပါသည်။ ယခု စာမျက်နှာကို TikTok ကြေညာ video မှာ comment ပေးပါက January 10 ရက်မှာ ထုတ်ပြမည့် Mini App ကို မည်သည့် စနစ်များ ထည့်သွင်းသင့်ကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးခွင့် ရမှာ ဖြစ်ပါသည်။';
-go('welcome')}catch(e){}}catch(e){alert('တစ်ခုခု မှားသွားတယ်၊ ပြန်စမ်းပါ။')}};
+let codeSent=false;
+$('#gmailCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
+$('#ok').onclick=async()=>{
+ const msg=$('#codeMsg'),btn=$('#ok');
+ btn.disabled=true;msg.textContent='Gmail code ပို့နေတယ်…';
+ try{
+  const sc=await fetch('https://khantnexus.pythonanywhere.com/send_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+  const sd=await sc.json();
+  if(!sd.ok){msg.textContent='Gmail code ပို့လို့ မရသေးဘူး၊ ခဏနေ OK ပြန်နှိပ်ပါ။';return}
+  codeSent=true;
+  msg.textContent=email+' ကို code ၆ လုံး ပို့ပြီးပြီ။ Gmail မှာ ကြည့်ပြီး အပေါ်အကွက်မှာ ထည့်ပါ။';
+  $('#gmailCode').focus();
+  $('#codeBox').scrollIntoView({behavior:'smooth'});
+ }catch(e){msg.textContent='Gmail code ပို့လို့ မရသေးဘူး၊ ခဏနေ OK ပြန်နှိပ်ပါ။'}
+ finally{btn.disabled=false}
+};
+$('#verifyCodeBtn').onclick=async()=>{
+ const msg=$('#codeMsg'),btn=$('#verifyCodeBtn'),code=$('#gmailCode').value.trim();
+ if(!codeSent){msg.textContent='အရင် OK နှိပ်ပြီး Gmail code ပို့ပါ။';return}
+ if(!/^\d{6}$/.test(code)){msg.textContent='Code ဂဏန်း ၆ လုံး အပြည့် ထည့်ပါ။';$('#gmailCode').focus();return}
+ btn.disabled=true;msg.textContent='Code စစ်နေတယ်…';
+ try{
+  const vc=await fetch('https://khantnexus.pythonanywhere.com/verify_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code})});
+  const vd=await vc.json();
+  if(!vd.ok){msg.textContent='Code မှားနေတယ်၊ ပြန်စစ်ပြီး ထပ်ထည့်ပါ။';return}
+  _ok&&_ok();
+  try{let n=+localStorage.getItem('kempire_count')||0;
+  try{const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
+  const r=await fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],telegram_id:tg.id||'',tg_username:tg.username||''})});
+  const d=await r.json();if(d.ok)n=d.count}catch(e){if(!localStorage.getItem('kempire'))n++}
+  localStorage.setItem('kempire_count',n);
+  localStorage.setItem('kempire',JSON.stringify({user,email,name,sel,count:n}));
+  $('#welcomeText').textContent=user+'၊ ယုံကြည်စွာ အသုံးပြုပေးသည့်အတွက် အထူးကျေးဇူးတင်ပါသည်။\n\nနှစ်တစ်နှစ်ရဲ့ အကောင်းဆုံး January ၁၀ ရက်နှင့် ၁၁ ရက်မှာ စတင် အသုံးပြုလို့ ရနိုင်ပါပြီ။ အသုံးပြုလို့ရပြီဆိုသည်နှင့် သင့် Telegram account၊ သင့် Gmail account တို့ကို ဆက်သွယ်ပေးပါမည်။ ပါဝင်မည့် အရာများကို အသေးစိတ် ကြည့်ရှုလို့ရအောင် ပို့ပေးပါမည်။\n\nရောက်ရှိတော့မဲ့ နှစ်သစ်မှာ မနှစ်ကထက် ပိုပျော်နိုင်ပါစေ။ '+name+' ကလည်း သင့်ဘေးမှာ အမြဲတမ်း အကောင်းဆုံး ရှိနေပေးမှာပါ။\n\nသင်သည် ကျွန်ုပ်တို့၏ '+n+' ကြိမ်မြောက် စာရင်းသွင်းသူ ဖြစ်ပါသည်။ ယခု စာမျက်နှာကို TikTok ကြေညာ video မှာ comment ပေးပါက January 10 ရက်မှာ ထုတ်ပြမည့် Mini App ကို မည်သည့် စနစ်များ ထည့်သွင်းသင့်ကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးခွင့် ရမှာ ဖြစ်ပါသည်။';
+  go('welcome')}catch(e){}
+ }catch(e){msg.textContent='တစ်ခုခု မှားသွားတယ်၊ ပြန်စမ်းပါ။'}
+ finally{btn.disabled=false}
+};
 const AUTO=[['happy','wave','ဟေး! လက်ပြနေတာ 👋'],['happy','jump','မင်္ဂလာပါ သူငယ်ချင်း!'],['wow','confused','ဘာတွေ ဝေနေတာလဲ...'],['idle','walk','လမ်းလျှောက်ပြမယ် 🚶'],['wow','portal','ဟေး! ငါ ဒီမှာ! 🌀'],['love','jump','မင်းနဲ့ နေရတာ ပျော်တယ်']];
 setInterval(()=>{const tgt=$('#done.on')?'mine':null;if(!tgt||busy)return;busy=true;setTimeout(()=>busy=false,9000);const[mood,move,txt]=rand(AUTO);show(tgt,mood,txt);$('#'+tgt+' svg').classList.add(move)},25000);
 let pokes=0;
@@ -318,6 +368,7 @@ $('#logoutBtn').onclick=()=>{
  try{localStorage.removeItem('kempire');localStorage.removeItem('kempire_count')}catch(e){}
  user='';name='';email='';sel=0;
  $('#askText').value='';$('#askAnswer').textContent='';
+ codeSent=false;$('#gmailCode').value='';$('#codeMsg').textContent='OK နှိပ်ရင် Gmail ကို code ပို့ပေးမယ်။ Code ရောက်ရင် ဒီအကွက်မှာ ထည့်ပါ။';
  $$('form input').forEach(i=>i.value='');
  go('login');
 };
