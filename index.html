@@ -330,7 +330,9 @@ $('#verifyCodeBtn').onclick=async()=>{
   try{let n=+localStorage.getItem('kempire_count')||0;
   try{const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
   const r=await fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],telegram_id:tg.id||'',tg_username:tg.username||''})});
-  const d=await r.json();if(d.ok)n=d.count}catch(e){if(!localStorage.getItem('kempire'))n++}
+  const d=await r.json();
+  if(!d.ok){msg.textContent=d.error==='username_taken'?'ဒီ username ကို အခြားသူ သုံးထားပြီးပြီ။ နာမည်အသစ် ရွေးပါ။':d.error==='email_taken'?'ဒီ Gmail ကို အခြားအကောင့်မှာ သုံးထားပြီးပြီ။':d.error==='robot_taken'?'ဒီ စက်ရုပ်နာမည်ကို အခြားသူ သုံးထားပြီးပြီ။ နာမည်အသစ် ရွေးပါ။':'စာရင်းသွင်းလို့ မရဘူး၊ ပြန်စမ်းပါ။';return}
+  n=d.count}catch(e){if(!localStorage.getItem('kempire'))n++}
   localStorage.setItem('kempire_count',n);
   const acct={user,email,name,sel,count:n,lastSignin:Date.now()};
   localStorage.setItem('kempire',JSON.stringify(acct));saveAccount(acct);
