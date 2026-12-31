@@ -100,6 +100,7 @@ body.day{background:radial-gradient(ellipse at 20% 80%,#7a4a9e,transparent 60%),
 <h1>K EMPIRE</h1>
 <!-- ၁။ Login (form နှစ်ခုရဲ့ အကွက်တွေကို script က ထည့်ပေးသည်) -->
 <section id="login" class="on"><form data-next="done"><h2>Login</h2></form>
+ <div id="savedAccounts"></div>
  <button class="link" data-go="signin">အကောင့်မရှိသေးဘူးလား? Sign in</button></section>
 <!-- ၂။ Sign in (အကောင့်အသစ်) -->
 <section id="signin"><form data-next="pick"><h2>Sign in</h2></form>
@@ -129,6 +130,7 @@ body.day{background:radial-gradient(ellipse at 20% 80%,#7a4a9e,transparent 60%),
 </section>
 <section id="welcome"><h2 style="text-align:center">စာရင်းသွင်းပြီးပါပြီ 🎉</h2>
 <h3 class="say" id="welcomeText" style="white-space:pre-line;text-align:left;line-height:1.8"></h3>
+<p class="say" id="lastSignin" style="text-align:center"></p>
 <div style="margin-top:20px;text-align:left">
 <label>HALCYON</label>
 <input id="askText" class="fancy" maxlength="1000" placeholder="မေးခွန်း ရေးပါ">
@@ -282,6 +284,21 @@ let progress=loadProgress();
 /* ===== v8: သူငယ်ချင်း စက်ရုပ် ===== */
 if(new Date().getHours()>=6&&new Date().getHours()<18)document.body.classList.add('day');
 try{const saved=JSON.parse(localStorage.getItem('kempire')||'null');if(saved){user=saved.user||'';name=saved.name||'';sel=saved.sel||0}}catch(e){}
+/* ===== Saved accounts: logout ပြီးရင် password မလိုဘဲ ပြန်ဝင်ရန် + Last sign in ===== */
+const loadAccounts=()=>{try{return JSON.parse(localStorage.getItem('kempire_accounts')||'[]')}catch(e){return[]}};
+const fmtTime=t=>t?new Date(t).toLocaleString([],{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—';
+const saveAccount=a=>{const list=loadAccounts().filter(x=>x.email!==a.email);list.unshift(a);try{localStorage.setItem('kempire_accounts',JSON.stringify(list.slice(0,10)))}catch(e){}};
+const showLastSignin=t=>{const el=$('#lastSignin');if(el)el.textContent='Last sign in — '+fmtTime(t)};
+const enterAccount=a=>{user=a.user||'';email=a.email||'';name=a.name||'';sel=a.sel||0;
+ const prev=a.lastSignin||null;a.lastSignin=Date.now();saveAccount(a);
+ try{localStorage.setItem('kempire',JSON.stringify(a));localStorage.setItem('kempire_count',a.count)}catch(e){}
+ $('#welcomeText').textContent=welcomeMessage(a.count,'စက်ရုပ်နာမည် — '+name+'\nရာသီ — '+(Z[sel]?Z[sel][0]:'')+'\nGmail — '+email);
+ showLastSignin(prev);go('welcome')};
+const renderAccounts=()=>{const box=$('#savedAccounts');if(!box)return;const list=loadAccounts();
+ box.innerHTML=list.length?'<p class="say" style="text-align:center">အရင်ဝင်ထားတဲ့ အကောင့်များ</p>':'';
+ list.forEach(a=>{const b=document.createElement('button');b.className='btn';b.type='button';
+  b.textContent=a.user+' ('+a.email+')\nLast sign in — '+fmtTime(a.lastSignin);b.style.whiteSpace='pre-line';
+  b.onclick=()=>enterAccount(a);box.appendChild(b)})};
 const welcomeMessage=(n,details='')=>user+'၊ ယုံကြည်စွာ စာရင်းသွင်းပေးသည့်အတွက် အထူးကျေးဇူးတင်ပါသည်။'+(details?'\n\n'+details:'')+'\n\nK Empire ကို January ၁၀ ရက်နှင့် ၁၁ ရက်မှာ စတင်အသုံးပြုနိုင်ပါမည်။ အသုံးပြုလို့ရပြီဆိုသည်နှင့် သင့် Telegram အကောင့်နှင့် Gmail အကောင့်တို့သို့ ဆက်သွယ်ပေးပြီး ပါဝင်မည့် feature များ၏ အသေးစိတ်ကိုလည်း ပို့ပေးပါမည်။\n\nရောက်ရှိလာမည့် နှစ်သစ်မှာ မနှစ်ကထက် ပိုမိုပျော်ရွှင်နိုင်ပါစေ။ သင့်စက်ရုပ် '+name+' ကလည်း သင့်ဘေးမှာ အမြဲတမ်း အကောင်းဆုံး ရှိနေပေးမှာပါ။\n\nသင်သည် ကျွန်ုပ်တို့၏ စာရင်းသွင်းသူ နံပါတ် — '+n+' ဖြစ်ပါသည်။\n\nNexus ရဲ့ ကြေညာ TikTok video မှာ comment ပေးပါက January ၁၀ ရက်တွင် ထုတ်ပြမည့် Mini App တွင် မည်သည့်စနစ်များ ထည့်သွင်းသင့်ကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးခွင့် ရနိုင်ပါသည်။';
 const _ok=$('#ok').onclick;
 let codeSent=false;
@@ -315,8 +332,10 @@ $('#verifyCodeBtn').onclick=async()=>{
   const r=await fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],telegram_id:tg.id||'',tg_username:tg.username||''})});
   const d=await r.json();if(d.ok)n=d.count}catch(e){if(!localStorage.getItem('kempire'))n++}
   localStorage.setItem('kempire_count',n);
-  localStorage.setItem('kempire',JSON.stringify({user,email,name,sel,count:n}));
+  const acct={user,email,name,sel,count:n,lastSignin:Date.now()};
+  localStorage.setItem('kempire',JSON.stringify(acct));saveAccount(acct);
   $('#welcomeText').textContent=welcomeMessage(n,'စက်ရုပ်နာမည် — '+name+'\nရာသီ — '+(Z[sel]?Z[sel][0]:'')+'\nGmail — '+email);
+  showLastSignin(null);
   go('welcome')}catch(e){}
  }catch(e){msg.textContent='တစ်ခုခု မှားသွားတယ်၊ ပြန်စမ်းပါ။'}
  finally{btn.disabled=false}
@@ -338,6 +357,8 @@ document.addEventListener('click',e=>{if(e.target.closest('.eyes')){pokes++;
 try{const s=JSON.parse(localStorage.getItem('kempire')||'null');
 if(s&&s.count){user=s.user||'';name=s.name||'';email=s.email||'';sel=s.sel||0;
 $('#welcomeText').textContent=welcomeMessage(s.count,'စက်ရုပ်နာမည် — '+name+'\nရာသီ — '+(Z[sel]?Z[sel][0]:'')+'\nGmail — '+email);
+showLastSignin(s.lastSignin||null);s.lastSignin=Date.now();saveAccount(s);
+try{localStorage.setItem('kempire',JSON.stringify(s))}catch(e){}
 go('welcome');
 const tg0=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
 fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel]?Z[sel][0]:'',telegram_id:tg0.id||'',tg_username:tg0.username||''})}).then(r=>r.json()).then(d=>{if(d.ok&&d.count!==s.count){s.count=d.count;localStorage.setItem('kempire',JSON.stringify(s));$('#welcomeText').textContent=$('#welcomeText').textContent.replace(/နံပါတ် — \d+/,'နံပါတ် — '+d.count)}}).catch(()=>{})}}catch(e){}
@@ -378,8 +399,10 @@ $('#logoutBtn').onclick=()=>{
  $('#askText').value='';$('#askAnswer').textContent='';
  codeSent=false;$('#gmailCode').value='';$('#codeMsg').textContent='OK နှိပ်ရင် Gmail ကို code ပို့ပေးမယ်။ Code ရောက်ရင် ဒီအကွက်မှာ ထည့်ပါ။';
  $$('form input').forEach(i=>i.value='');
+ renderAccounts();
  go('login');
 };
+renderAccounts();
 </script>
 </body>
 </html>
