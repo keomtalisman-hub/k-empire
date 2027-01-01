@@ -287,7 +287,7 @@ try{const saved=JSON.parse(localStorage.getItem('kempire')||'null');if(saved){us
 /* ===== Saved accounts: logout ပြီးရင် password မလိုဘဲ ပြန်ဝင်ရန် + Last sign in ===== */
 const loadAccounts=()=>{try{return JSON.parse(localStorage.getItem('kempire_accounts')||'[]')}catch(e){return[]}};
 const fmtTime=t=>t?new Date(t).toLocaleString([],{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'—';
-const saveAccount=a=>{const list=loadAccounts().filter(x=>x.email!==a.email);list.unshift(a);try{localStorage.setItem('kempire_accounts',JSON.stringify(list.slice(0,10)))}catch(e){}};
+const saveAccount=a=>{const list=loadAccounts().filter(x=>!(x.email===a.email&&x.user===a.user));list.unshift(a);try{localStorage.setItem('kempire_accounts',JSON.stringify(list.slice(0,10)))}catch(e){}};
 const showLastSignin=t=>{const el=$('#lastSignin');if(el)el.textContent='Last sign in — '+fmtTime(t)};
 const enterAccount=a=>{user=a.user||'';email=a.email||'';name=a.name||'';sel=a.sel||0;
  const prev=a.lastSignin||null;a.lastSignin=Date.now();saveAccount(a);
@@ -326,7 +326,6 @@ $('#verifyCodeBtn').onclick=async()=>{
   const vc=await fetch('https://khantnexus.pythonanywhere.com/verify_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code})});
   const vd=await vc.json();
   if(!vd.ok){msg.textContent='Code မှားနေတယ်၊ ပြန်စစ်ပြီး ထပ်ထည့်ပါ။';return}
-  _ok&&_ok();
   try{let n=+localStorage.getItem('kempire_count')||0;
   try{const tg=window.Telegram?.WebApp?.initDataUnsafe?.user||{};
   const r=await fetch('https://khantnexus.pythonanywhere.com/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,email,robot:name,sel,zodiac:Z[sel][0],telegram_id:tg.id||'',tg_username:tg.username||''})});
@@ -404,6 +403,7 @@ $('#logoutBtn').onclick=()=>{
  renderAccounts();
  go('login');
 };
+try{const cur=JSON.parse(localStorage.getItem('kempire')||'null');if(cur&&cur.email&&!loadAccounts().some(x=>x.email===cur.email&&x.user===cur.user))saveAccount(cur)}catch(e){}
 renderAccounts();
 </script>
 </body>
