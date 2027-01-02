@@ -300,12 +300,19 @@ const renderAccounts=()=>{const box=$('#savedAccounts');if(!box)return;const lis
   b.textContent=a.user+' ('+a.email+')\nLast sign in — '+fmtTime(a.lastSignin);b.style.whiteSpace='pre-line';
   b.onclick=()=>enterAccount(a);box.appendChild(b)})};
 const welcomeMessage=(n,details='')=>user+'၊ ယုံကြည်စွာ စာရင်းသွင်းပေးသည့်အတွက် အထူးကျေးဇူးတင်ပါသည်။'+(details?'\n\n'+details:'')+'\n\nK Empire ကို January ၁၀ ရက်နှင့် ၁၁ ရက်မှာ စတင်အသုံးပြုနိုင်ပါမည်။ အသုံးပြုလို့ရပြီဆိုသည်နှင့် သင့် Telegram အကောင့်နှင့် Gmail အကောင့်တို့သို့ ဆက်သွယ်ပေးပြီး ပါဝင်မည့် feature များ၏ အသေးစိတ်ကိုလည်း ပို့ပေးပါမည်။\n\nရောက်ရှိလာမည့် နှစ်သစ်မှာ မနှစ်ကထက် ပိုမိုပျော်ရွှင်နိုင်ပါစေ။ သင့်စက်ရုပ် '+name+' ကလည်း သင့်ဘေးမှာ အမြဲတမ်း အကောင်းဆုံး ရှိနေပေးမှာပါ။\n\nသင်သည် ကျွန်ုပ်တို့၏ စာရင်းသွင်းသူ နံပါတ် — '+n+' ဖြစ်ပါသည်။\n\nNexus ရဲ့ ကြေညာ TikTok video မှာ comment ပေးပါက January ၁၀ ရက်တွင် ထုတ်ပြမည့် Mini App တွင် မည်သည့်စနစ်များ ထည့်သွင်းသင့်ကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးခွင့် ရနိုင်ပါသည်။';
+const checkUnique=async payload=>{try{const r=await fetch('https://khantnexus.pythonanywhere.com/check_unique',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});return await r.json()}catch(e){return{ok:true}}};
+const takenMsg=e=>e==='username_taken'?'ဒီ username ကို အခြားသူ သုံးထားပြီးပြီ။ နာမည်အသစ် ရွေးပါ။':e==='email_taken'?'ဒီ Gmail ကို အခြားအကောင့်မှာ သုံးထားပြီးပြီ။':e==='robot_taken'?'ဒီ စက်ရုပ်နာမည်ကို အခြားသူ သုံးထားပြီးပြီ။ နာမည်အသစ် ရွေးပါ။':'';
+document.querySelectorAll('form').forEach(f=>{if(f.dataset.next!=='pick')return;const orig=f.onsubmit;f.onsubmit=async e=>{e.preventDefault();const u=f.querySelector('.user').value.trim(),em=f.querySelector('[type=email]').value.trim();let m=f.querySelector('.takenMsg');if(!m){m=document.createElement('p');m.className='say takenMsg';m.style.textAlign='center';f.appendChild(m)}m.textContent='စစ်နေတယ်…';const d=await checkUnique({user:u,email:em});if(!d.ok){m.textContent=takenMsg(d.error);return}m.textContent='';orig(e)}});
 const _ok=$('#ok').onclick;
 let codeSent=false;
 $('#gmailCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)};
 $('#ok').onclick=async()=>{
  const msg=$('#codeMsg'),btn=$('#ok');
- btn.disabled=true;msg.textContent='Gmail code ပို့နေတယ်…';
+ name=$('#bot').value.trim()||name;
+ btn.disabled=true;msg.textContent='စက်ရုပ်နာမည် စစ်နေတယ်…';
+ const cd=await checkUnique({robot:name});
+ if(!cd.ok){msg.textContent=takenMsg(cd.error);btn.disabled=false;return}
+ msg.textContent='Gmail code ပို့နေတယ်…';
  try{
   const sc=await fetch('https://khantnexus.pythonanywhere.com/send_code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
   const sd=await sc.json();
